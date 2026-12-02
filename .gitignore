@@ -1,4 +1,4 @@
-# Python caches & virtual environments
+# Python caches, packaging & virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
@@ -6,8 +6,11 @@ __pycache__/
 venv/
 env/
 *.egg-info/
+build/
+dist/
 .pytest_cache/
 .mypy_cache/
+.ipynb_checkpoints/
 
 # Raw & processed datasets (large external/binary files)
 data/
@@ -23,6 +26,8 @@ data/
 *.hdf5
 *.pkl
 *.tmp
+*.bak
+*.swp
 *.zip
 *.tar
 *.tar.gz

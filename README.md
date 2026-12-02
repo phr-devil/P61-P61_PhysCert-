@@ -42,10 +42,10 @@ Neural tactile inverse models $\hat{x} = f_\theta(y)$ (mapping raw taxel reading
 
 ```text
 P61_PhysCert/
-├── README.md                              # Project overview, benchmarks & quickstart
+├── README.md                              # Project overview, benchmarks & reproducibility guide
 ├── requirements.txt                       # Minimal runtime dependencies (4 packages)
-├── HANDOFF.md                             # Single-source frozen artifact handoff notes
-├── KNOWLEDGE.md                           # Consolidated experimental & theoretical findings
+├── .gitignore                             # Blocks data/, *.npz/*.npy/*.pt/*.log, and runs/stage*/
+├── .gitattributes                         # Preserves exact bytes for cross-OS SHA-256 verification
 ├── runs/
 │   └── final_manuscript_frozen/           # Single authoritative frozen evidence directory
 │       ├── final_table1_biotac.csv        # Table 1: BioTac 20-ch (5 canonical methods, 95% Wilson CIs)
@@ -119,15 +119,19 @@ P61_PhysCert/
         └── BioTac_slide_20_50/    # https://github.com/dexrob/BioTac_slide_20_50
 ```
 
-Then run the full leakage-free pipeline:
+Then run the full leakage-free pipeline in dependency order:
 
 ```bash
-python src/prepare_data.py               # Builds data/processed/biotac_slide_dataset.npz (786,541 frames)
-python src/study_3a_biotac_v2.py         # Trains 20-ch quasi-static surrogate, 5x ensemble & baselines
-python src/run_unified_benchmarks.py     # Executes UnifiedCPW across all 3 benchmarks
-python src/study_4a_biotac_closure.py    # Runs refined isotropic 45x105x35 grid Lipschitz audit
-python src/verify_final_manuscript.py    # Full end-to-end audit + SHA-256 verification
+python src/prepare_data.py                 # Builds data/processed/biotac_slide_dataset.npz (786,541 frames)
+python src/study_3a_biotac_v2.py           # Trains BioTac 20-ch quasi-static surrogate, 5x ensemble & baselines
+python src/verify_3a_biotac_v2.py          # Generates verified 2x2 channel/metric ablation (ablation_2x2.csv)
+python src/study_4b_closure_benchmarks.py  # Generates exact 3-ch 20k collision outputs (outputs_4b.npz)
+python src/run_unified_benchmarks.py       # Executes UnifiedCPW across all 3 benchmarks (unified_outputs.npz)
+python src/study_4a_biotac_closure.py      # Runs refined isotropic 45x105x35 grid Lipschitz audit
+python src/verify_final_manuscript.py      # Full audit & SHA-256 verification (auto-falls back to --frozen-only if coarse 41^3 ref is absent)
 ```
+
+> **Note**: In `final_table3_ablations.csv` (Section B), the historical coarse `41×41×41` reference rows (`runs/stage4_final/audit_4a_lipschitz.csv`) are preserved alongside the refined `45×105×35` rows for transparency; on a clean checkout without intermediate stage caches, `python src/verify_final_manuscript.py` automatically runs in read-only `--frozen-only` mode and verifies all committed CSVs, metadata, and SHA-256 checksums.
 
 ---
 
