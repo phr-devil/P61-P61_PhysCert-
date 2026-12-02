@@ -32,7 +32,7 @@ data/
 *.tar
 *.tar.gz
 
-# Temporary logs & intermediate stage run directories
+# Temporary logs & intermediate run directories
 *.log
 runs/stage*/
 runs/*
@@ -41,6 +41,10 @@ runs/final_manuscript_frozen/*
 !runs/final_manuscript_frozen/*.csv
 !runs/final_manuscript_frozen/*.json
 !runs/final_manuscript_frozen/SHA256SUMS.txt
+!runs/v2_working/
+runs/v2_working/*
+!runs/v2_working/v2_master_summary.csv
+!runs/v2_working/v2_master_summary.json
 
 # OS / IDE metadata
 .DS_Store

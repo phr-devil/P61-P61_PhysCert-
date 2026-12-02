@@ -1,0 +1,135 @@
+section,benchmark,method,slice_or_scenario,norm_and_budget,acceptance_rate,cond_risk,cond_risk_display,block_boot_ci_95,outer_cov,mean_diam_l2_N,mean_box_vol_N3,mean_nodes,ms_per_frame
+1_BnB_vs_UniformGrid,Exact_3Ch_N1000,Exact_Analytical_3Ch,All_5Regimes,Linf<=1.00N,0.443,0.0,0.00%,N/A,1.0,4.646421271502568,1.4639523093866589,1.0,0.0003839000000027
+1_BnB_vs_UniformGrid,Exact_3Ch_N1000,Uniform_Grid_21x21x21,All_5Regimes,Linf<=1.00N,0.412,0.0,0.00%,N/A,1.0,5.518396021523239,9.2984872303207,9261.0,0.3702211000000019
+1_BnB_vs_UniformGrid,Exact_3Ch_N1000,Uniform_Grid_31x31x31,All_5Regimes,Linf<=1.00N,0.416,0.0,0.00%,N/A,1.0,5.22425680239315,6.723667663388272,29791.0,1.1518349000000043
+1_BnB_vs_UniformGrid,Exact_3Ch_N1000,Adaptive_BnB_V2,All_5Regimes,Linf<=1.00N,0.443,0.0,0.00%,N/A,1.0,4.8391030114975,5.009639144897461,900.883,2.3886539000000013
+1_BnB_vs_UniformGrid,Elastic_16Ch_ID_N300,Uniform_Grid_21x21x21_Comp,ID_Test_N300,L2<=0.30N,0.98,0.057800000000000004,5.78%,N/A,0.9566666666666668,1.9192425432196083,0.7734965396975294,9261.0,6.878906666666656
+1_BnB_vs_UniformGrid,Elastic_16Ch_ID_N300,Uniform_Grid_31x31x31_Comp,ID_Test_N300,L2<=0.30N,0.98,0.057800000000000004,5.78%,N/A,0.96,1.6353249358527866,0.5301737171899809,29791.0,21.86320833333336
+1_BnB_vs_UniformGrid,Elastic_16Ch_ID_N300,Adaptive_BnB_16Ch_Passive,ID_Test_N300,L2<=0.30N,0.98,0.057800000000000004,5.78%,N/A,0.96,1.3215440338992477,0.3735160827636719,567.0566666666666,1.6698499999999683
+1_BnB_vs_UniformGrid,Elastic_16Ch_ID_N300,Adaptive_BnB_16Ch_Proprio,ID_Test_N300,L2<=0.30N,0.9733333333333334,0.0582,5.82%,N/A,0.95,1.1575684854461996,0.2130214343194571,987.7966666666666,2.0543113333332976
+2_BioTac_SelectiveCRC,BioTac_20ch,Standard_SCP,"ID_Test (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",1.0,0.0543380161770966,5.43%,"[4.28%,6.78%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Standard_SCP,"OOD_CrossObj (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",1.0,0.4567185893094539,45.67%,"[42.95%,48.37%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Standard_SCP,"mat19 (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",1.0,0.7782015254917704,77.82%,"[76.82%,78.83%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Deep_Ensembles_5x,"ID_Test (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",0.968343976160068,0.0446927865508388,4.47%,"[3.50%,5.56%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Deep_Ensembles_5x,"OOD_CrossObj (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",0.7629718815060075,0.3821233899018325,38.21%,"[35.52%,41.17%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Deep_Ensembles_5x,"mat19 (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",0.4591278602970694,0.6832067326083393,68.32%,"[66.24%,70.59%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Mahalanobis_OOD,"ID_Test (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",0.9130012771392082,0.0436157117278424,4.36%,"[3.47%,5.37%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Mahalanobis_OOD,"OOD_CrossObj (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",0.7567712644543105,0.3832589774015419,38.33%,"[35.59%,40.97%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Mahalanobis_OOD,"mat19 (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",0.5499046567643516,0.6930236802482092,69.30%,"[67.22%,71.56%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,PR-CP,"ID_Test (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",0.0,,N/A,N/A,,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,PR-CP,"OOD_CrossObj (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",0.0,,N/A,N/A,,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,PR-CP,"mat19 (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",0.0,,N/A,N/A,,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Unified_CPW_V2,"ID_Test (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",0.005772669220945,0.0014749262536873,0.15%,"[0.00%,0.51%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Unified_CPW_V2,"OOD_CrossObj (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",0.0020167055459402,0.0845771144278607,8.46%,"[4.65%,13.23%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Unified_CPW_V2,"mat19 (eps=3.03N,d=0.05)","L2<=3.03N,d=0.05",0.001430148534725,0.4561403508771929,45.61%,"[25.85%,66.68%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Standard_SCP,"ID_Test (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",1.0,0.1446147296722009,14.46%,"[12.58%,16.65%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Standard_SCP,"OOD_CrossObj (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",1.0,0.6443725386911481,64.44%,"[61.79%,67.30%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Standard_SCP,"mat19 (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",1.0,0.9268115214773184,92.68%,"[92.03%,93.52%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Deep_Ensembles_5x,"ID_Test (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",0.5773776074925501,0.0831256543730553,8.31%,"[7.11%,9.69%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Deep_Ensembles_5x,"OOD_CrossObj (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",0.2971329671156595,0.4853703422310017,48.54%,"[46.19%,50.78%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Deep_Ensembles_5x,"mat19 (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",0.0502559213167402,0.8781827259111333,87.82%,"[84.72%,90.60%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Mahalanobis_OOD,"ID_Test (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",0.3084631758194976,0.0978773910403268,9.79%,"[7.88%,11.72%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Mahalanobis_OOD,"OOD_CrossObj (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",0.1844432738856698,0.5681879997824076,56.82%,"[53.51%,59.87%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Mahalanobis_OOD,"mat19 (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",0.0193948213568847,0.9793014230271668,97.93%,"[96.24%,99.08%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,PR-CP,"ID_Test (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",0.0,,N/A,N/A,,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,PR-CP,"OOD_CrossObj (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",0.0,,N/A,N/A,,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,PR-CP,"mat19 (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",0.0,,N/A,N/A,,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Unified_CPW_V2,"ID_Test (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",0.0195913154533844,0.0343328987396784,3.43%,"[2.07%,4.89%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Unified_CPW_V2,"OOD_CrossObj (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",0.0099631273986003,0.2547834843907351,25.48%,"[21.32%,30.05%]",,,,,
+2_BioTac_SelectiveCRC,BioTac_20ch,Unified_CPW_V2,"mat19 (eps=2.00N,d=0.10)","L2<=2.00N,d=0.10",0.0071256523484544,0.7852112676056338,78.52%,"[70.02%,87.14%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Standard_SCP,ID_Nominal_0pct,"L2<=0.30N,d=0.05",1.0,0.07,7.00%,"[5.00%,9.10%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Deep_Ensembles_5x,ID_Nominal_0pct,"L2<=0.30N,d=0.05",0.615,0.0422764227642276,4.23%,"[3.41%,5.40%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,PR-CP,ID_Nominal_0pct,"L2<=0.30N,d=0.05",0.924,0.0454545454545454,4.55%,"[2.94%,6.47%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Unified_CPW_V2,ID_Nominal_0pct,"L2<=0.30N,d=0.05",0.902,0.041019955654102,4.10%,"[2.98%,5.25%]",0.969,1.327520050763623,0.3803633908471036,,1.71148629999999
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,ID_Nominal_0pct,"L2<=0.30N,d=0.05",0.785,0.0420382165605095,4.20%,"[3.25%,5.14%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,PR-CP_Proprio,ID_Nominal_0pct,"L2<=0.30N,d=0.05",0.913,0.0416210295728368,4.16%,"[3.29%,4.84%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_Nominal_0pct,"L2<=0.30N,d=0.05",0.88,0.0397727272727272,3.98%,"[3.01%,5.36%]",0.955,1.164679434737789,0.2203164158110208,,2.023783100000003
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Standard_SCP,UniformScale_10pct,"L2<=0.30N,d=0.05",1.0,0.527,52.70%,"[49.10%,56.60%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Deep_Ensembles_5x,UniformScale_10pct,"L2<=0.30N,d=0.05",0.642,0.4158878504672897,41.59%,"[36.68%,46.37%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,PR-CP,UniformScale_10pct,"L2<=0.30N,d=0.05",0.913,0.5147864184008762,51.48%,"[47.06%,55.87%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Unified_CPW_V2,UniformScale_10pct,"L2<=0.30N,d=0.05",0.916,0.5043668122270742,50.44%,"[46.81%,54.67%]",0.484,1.3065752418134275,0.3461518196604359,,1.7595773000000037
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,UniformScale_10pct,"L2<=0.30N,d=0.05",0.078,0.1282051282051282,12.82%,"[10.42%,17.54%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,PR-CP_Proprio,UniformScale_10pct,"L2<=0.30N,d=0.05",0.046,0.0217391304347826,2.17%,"[0.00%,5.43%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,UniformScale_10pct,"L2<=0.30N,d=0.05",0.061,0.0327868852459016,3.28%,"[0.00%,6.23%]",0.084,0.4847224293511767,0.0199738926315403,,0.8826165999999915
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Standard_SCP,UniformScale_20pct,"L2<=0.30N,d=0.05",1.0,0.893,89.30%,"[88.65%,90.10%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Deep_Ensembles_5x,UniformScale_20pct,"L2<=0.30N,d=0.05",0.702,0.8874643874643875,88.75%,"[87.60%,89.74%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,PR-CP,UniformScale_20pct,"L2<=0.30N,d=0.05",0.921,0.9044516829533116,90.45%,"[89.83%,91.08%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Unified_CPW_V2,UniformScale_20pct,"L2<=0.30N,d=0.05",0.941,0.9043570669500532,90.44%,"[89.77%,91.13%]",0.061,1.2949497563048706,0.3183700871133135,,1.7365649999999986
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,UniformScale_20pct,"L2<=0.30N,d=0.05",0.001,0.0,0.00%,"[0.00%,0.00%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,PR-CP_Proprio,UniformScale_20pct,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,UniformScale_20pct,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.0,,,,0.2825224999999989
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Standard_SCP,UniformScale_30pct,"L2<=0.30N,d=0.05",1.0,0.978,97.80%,"[96.90%,98.80%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Deep_Ensembles_5x,UniformScale_30pct,"L2<=0.30N,d=0.05",0.719,0.9930458970792768,99.30%,"[98.91%,99.71%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,PR-CP,UniformScale_30pct,"L2<=0.30N,d=0.05",0.906,0.9834437086092715,98.34%,"[97.06%,99.24%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Unified_CPW_V2,UniformScale_30pct,"L2<=0.30N,d=0.05",0.956,0.9843096234309624,98.43%,"[97.26%,99.27%]",0.004,1.2950776879123342,0.3121656583952116,,1.7067928999999962
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,UniformScale_30pct,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,PR-CP_Proprio,UniformScale_30pct,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,UniformScale_30pct,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.0,,,,0.1752025999999915
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Standard_SCP,UniformScale_40pct,"L2<=0.30N,d=0.05",1.0,0.991,99.10%,"[98.30%,99.50%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Deep_Ensembles_5x,UniformScale_40pct,"L2<=0.30N,d=0.05",0.708,0.9943502824858758,99.44%,"[99.00%,99.86%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,PR-CP,UniformScale_40pct,"L2<=0.30N,d=0.05",0.88,1.0,100.00%,"[100.00%,100.00%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Unified_CPW_V2,UniformScale_40pct,"L2<=0.30N,d=0.05",0.918,1.0,100.00%,"[100.00%,100.00%]",0.0,1.2889260095687445,0.3091061738160279,,1.708307000000005
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,UniformScale_40pct,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,PR-CP_Proprio,UniformScale_40pct,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,UniformScale_40pct,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.0,,,,0.1139893999999941
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Standard_SCP,Local_Delam_Quad,"L2<=0.30N,d=0.05",1.0,0.907,90.70%,"[89.40%,91.80%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Deep_Ensembles_5x,Local_Delam_Quad,"L2<=0.30N,d=0.05",0.44,0.8772727272727273,87.73%,"[85.20%,89.69%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,PR-CP,Local_Delam_Quad,"L2<=0.30N,d=0.05",0.277,0.8050541516245487,80.51%,"[75.03%,83.61%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Unified_CPW_V2,Local_Delam_Quad,"L2<=0.30N,d=0.05",0.351,0.8148148148148148,81.48%,"[76.97%,84.31%]",0.079,0.9637993893291014,0.1804427412012423,,1.5227366000000018
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,Local_Delam_Quad,"L2<=0.30N,d=0.05",0.073,0.4246575342465753,42.47%,"[28.21%,55.26%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,PR-CP_Proprio,Local_Delam_Quad,"L2<=0.30N,d=0.05",0.07,0.5142857142857142,51.43%,"[31.59%,68.75%]",,,,,
+3_Elastic_StiffnessSweep_SameInfo,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,Local_Delam_Quad,"L2<=0.30N,d=0.05",0.09,0.5222222222222223,52.22%,"[37.65%,64.38%]",0.033,0.6916453291151513,0.0527833087079135,,0.6297280000000001
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,ID_Noise_0.08mm,"L2<=0.30N,d=0.05",0.609,0.057471264367816,5.75%,"[5.19%,6.32%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,PR-CP_Proprio,ID_Noise_0.08mm,"L2<=0.30N,d=0.05",0.719,0.0458970792767733,4.59%,"[3.64%,5.52%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_Noise_0.08mm,"L2<=0.30N,d=0.05",0.706,0.0339943342776204,3.40%,"[2.62%,4.22%]",0.79,1.1104522520164115,0.1927777596830949,,1.9298182
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,ID_Noise_0.15mm,"L2<=0.30N,d=0.05",0.409,0.0880195599022004,8.80%,"[7.70%,9.75%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,PR-CP_Proprio,ID_Noise_0.15mm,"L2<=0.30N,d=0.05",0.469,0.044776119402985,4.48%,"[3.16%,5.73%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_Noise_0.15mm,"L2<=0.30N,d=0.05",0.492,0.0386178861788617,3.86%,"[2.79%,4.89%]",0.54,1.0249304432268804,0.1612654618871072,,1.679905500000004
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,ID_Bias_+0.15mm,"L2<=0.30N,d=0.05",0.171,0.3391812865497076,33.92%,"[28.31%,41.06%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,PR-CP_Proprio,ID_Bias_+0.15mm,"L2<=0.30N,d=0.05",0.155,0.0774193548387096,7.74%,"[3.73%,12.25%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_Bias_+0.15mm,"L2<=0.30N,d=0.05",0.188,0.0691489361702127,6.91%,"[1.80%,12.55%]",0.235,0.87548580993013,0.1064852477666848,,1.629177999999996
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,ID_Bias_-0.15mm,"L2<=0.30N,d=0.05",0.172,0.377906976744186,37.79%,"[30.23%,41.79%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,PR-CP_Proprio,ID_Bias_-0.15mm,"L2<=0.30N,d=0.05",0.156,0.1282051282051282,12.82%,"[8.33%,15.70%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_Bias_-0.15mm,"L2<=0.30N,d=0.05",0.197,0.0812182741116751,8.12%,"[4.95%,11.37%]",0.274,0.8693292704932492,0.1038118911404284,,1.526395199999996
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,ID_NaN_20pct,"L2<=0.30N,d=0.05",0.626,0.0415335463258785,4.15%,"[3.92%,4.41%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,PR-CP_Proprio,ID_NaN_20pct,"L2<=0.30N,d=0.05",0.724,0.0414364640883977,4.14%,"[3.55%,4.67%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_NaN_20pct,"L2<=0.30N,d=0.05",0.697,0.0401721664275466,4.02%,"[3.03%,5.23%]",0.76,1.1682982046449717,0.2238609420501076,,1.613414000000006
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,ID_StuckZero,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,PR-CP_Proprio,ID_StuckZero,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_StuckZero,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.0,,,,0.0068052999999963
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,Scale30_Noise_0.08mm,"L2<=0.30N,d=0.05",0.001,1.0,100.00%,"[100.00%,100.00%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,PR-CP_Proprio,Scale30_Noise_0.08mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,Scale30_Noise_0.08mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.0,,,,0.1792458000000039
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,Scale30_Noise_0.15mm,"L2<=0.30N,d=0.05",0.005,0.6,60.00%,"[0.00%,100.00%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,PR-CP_Proprio,Scale30_Noise_0.15mm,"L2<=0.30N,d=0.05",0.001,0.0,0.00%,"[0.00%,0.00%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,Scale30_Noise_0.15mm,"L2<=0.30N,d=0.05",0.002,0.0,0.00%,"[0.00%,0.00%]",0.0,0.2603988814995623,0.0045858412255583,,0.184059899999994
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,Scale30_Bias_+0.15mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,PR-CP_Proprio,Scale30_Bias_+0.15mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,Scale30_Bias_+0.15mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.0,,,,0.1508389999999906
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,Scale30_Bias_-0.15mm,"L2<=0.30N,d=0.05",0.005,0.8,80.00%,"[66.67%,100.00%]",,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,PR-CP_Proprio,Scale30_Bias_-0.15mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,Scale30_Bias_-0.15mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.0,0.0922815061644884,0.0001505623492585,,0.2346272000000056
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,Scale30_NaN_20pct,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,PR-CP_Proprio,Scale30_NaN_20pct,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,Scale30_NaN_20pct,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.0,,,,0.1440483000000085
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Deep_Ensembles_Proprio,Scale30_StuckZero,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,PR-CP_Proprio,Scale30_StuckZero,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,,,,,
+4_Elastic_DepthPerturb,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,Scale30_StuckZero,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.0,,,,0.008786299999997
+5_Elastic_LatentPosition_p,Elastic_16Ch_V2.1,Unified_CPW_V2,ID_dp_0.0mm,"L2<=0.30N,d=0.05",0.902,0.041019955654102,4.10%,"[2.98%,5.25%]",0.969,1.327520050763623,0.3803633908471036,,1.7569546000000005
+5_Elastic_LatentPosition_p,Elastic_16Ch_V2.1,PR-CP_Proprio,ID_dp_0.0mm,"L2<=0.30N,d=0.05",0.913,0.0416210295728368,4.16%,"[3.29%,4.84%]",,,,,
+5_Elastic_LatentPosition_p,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_dp_0.0mm,"L2<=0.30N,d=0.05",0.88,0.0397727272727272,3.98%,"[3.01%,5.36%]",0.955,1.164679434737789,0.2203164158110208,,2.064304600000014
+5_Elastic_LatentPosition_p,Elastic_16Ch_V2.1,Unified_CPW_V2,ID_dp_0.5mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.999,6.6633309497960544,65.80237391281128,,2.2319940000000003
+5_Elastic_LatentPosition_p,Elastic_16Ch_V2.1,PR-CP_Proprio,ID_dp_0.5mm,"L2<=0.30N,d=0.05",0.489,0.6257668711656442,62.58%,"[57.74%,66.36%]",,,,,
+5_Elastic_LatentPosition_p,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_dp_0.5mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.986,5.563771951757805,8.56809369923018,,1.365317199999993
+5_Elastic_LatentPosition_p,Elastic_16Ch_V2.1,Unified_CPW_V2,ID_dp_1.0mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,1.0,9.985726685701811,197.99287028503417,,1.4239485000000085
+5_Elastic_LatentPosition_p,Elastic_16Ch_V2.1,PR-CP_Proprio,ID_dp_1.0mm,"L2<=0.30N,d=0.05",0.252,0.7936507936507936,79.37%,"[76.92%,81.45%]",,,,,
+5_Elastic_LatentPosition_p,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_dp_1.0mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.987,7.89127546987747,16.224043567198077,,1.2236214999999928
+5_Elastic_LatentPosition_p,Elastic_16Ch_V2.1,Unified_CPW_V2,ID_dp_2.0mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,1.0,11.057931400158544,252.8361240234375,,1.1654431999999986
+5_Elastic_LatentPosition_p,Elastic_16Ch_V2.1,PR-CP_Proprio,ID_dp_2.0mm,"L2<=0.30N,d=0.05",0.085,0.8,80.00%,"[73.56%,89.61%]",,,,,
+5_Elastic_LatentPosition_p,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_dp_2.0mm,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.985,9.210997278937084,20.701981120834244,,1.2070992999999957
+6_Elastic_ActiveProbing_CalibFit,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_Nominal_BeforeProbe,"L2<=0.30N,d=0.05",0.88,0.0397727272727272,3.98%,"[3.01%,5.36%]",0.955,1.164679434737789,0.2203164158110208,,2.008265999999992
+6_Elastic_ActiveProbing_CalibFit,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,ID_Nominal_AfterProbe_CalibFit,"L2<=0.30N,d=0.05",0.878,0.0398633257403189,3.99%,"[3.02%,5.39%]",0.924,1.149619245971366,0.2016433693732894,,2.0759415999999926
+6_Elastic_ActiveProbing_CalibFit,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,UniformScale_20pct_BeforeProbe,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.0,0.1650094592822667,0.00068745939424,,0.2834794000000045
+6_Elastic_ActiveProbing_CalibFit,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,UniformScale_20pct_AfterProbe_CalibFit,"L2<=0.30N,d=0.05",0.0,,N/A,N/A,0.0,0.1650094592822667,0.00068745939424,,0.3123630000000048
+6_Elastic_ActiveProbing_CalibFit,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,Fault_EdgeSat_BeforeProbe,"L2<=0.30N,d=0.05",0.325,0.2184615384615384,21.85%,"[20.82%,22.98%]",0.22,0.8611052662451426,0.0920678167628766,,1.180386900000002
+6_Elastic_ActiveProbing_CalibFit,Elastic_16Ch_V2.1,Unified_CPW_Proprio_V2,Fault_EdgeSat_AfterProbe_CalibFit,"L2<=0.30N,d=0.05",0.325,0.2184615384615384,21.85%,"[20.82%,22.98%]",0.219,0.8615820023770051,0.0908311088649123,,1.2556675000000157

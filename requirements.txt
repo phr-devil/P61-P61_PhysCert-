@@ -1,7 +1,10 @@
-# Core runtime dependencies scanned directly from src/*.py
-# Tested on Python 3.9 with CUDA 11.7 (RTX 4080); CPU execution is also supported.
+# Core runtime dependencies across V1 (src/*.py) and V2/V2.1 (src/v2/*.py)
+# Tested on Python 3.9 with PyTorch 2.0.1+cu117 (RTX 4080); CPU execution is also supported.
 # For GPU acceleration, install the CUDA-matched PyTorch wheel from https://pytorch.org/get-started/locally/
 numpy>=1.24.0
 scipy>=1.9.0
 pandas>=1.5.0
 torch>=2.0.0
+
+# Optional test runner for src/v2/test_v2_invariants.py (can also run directly via python)
+pytest>=7.0.0

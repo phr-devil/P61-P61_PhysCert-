@@ -7,3 +7,5 @@
 runs/final_manuscript_frozen/*.csv -text
 runs/final_manuscript_frozen/*.json -text
 runs/final_manuscript_frozen/SHA256SUMS.txt -text
+runs/v2_working/v2_master_summary.csv -text
+runs/v2_working/v2_master_summary.json -text
