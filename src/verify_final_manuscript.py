@@ -19,11 +19,13 @@ evidence suite to runs/final_manuscript_frozen/:
   5. SHA256SUMS.txt (read-back verified)
 """
 
+import argparse
 import hashlib
 import json
 import logging
 import sys
 from pathlib import Path
+from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -47,16 +49,17 @@ FAULT_MECHANISMS = {
 }
 
 
-def setup_logger(log_path: Path) -> logging.Logger:
+def setup_logger(log_path: Optional[Path]) -> logging.Logger:
     logger = logging.getLogger("p61_final_manuscript_verify")
     logger.setLevel(logging.INFO)
     logger.handlers.clear()
     fmt = logging.Formatter("%(asctime)s | %(levelname)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
-    fh = logging.FileHandler(log_path, mode="w", encoding="utf-8")
-    fh.setFormatter(fmt)
+    if log_path is not None:
+        fh = logging.FileHandler(log_path, mode="w", encoding="utf-8")
+        fh.setFormatter(fmt)
+        logger.addHandler(fh)
     sh = logging.StreamHandler(sys.stdout)
     sh.setFormatter(fmt)
-    logger.addHandler(fh)
     logger.addHandler(sh)
     return logger
 
@@ -151,19 +154,153 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def verify_frozen_artifacts_only(root: Path, out_dir: Path, logger: logging.Logger, missing_inputs: list) -> None:
+    """
+    Self-contained pure-repository audit mode (no untracked .npz / intermediate stage
+    files required). Never modifies frozen CSVs or SHA256SUMS.txt.
+    """
+    if missing_inputs:
+        logger.info(
+            "Intermediate un-tracked tensor artifacts not found; skipping raw tensor recomputation: "
+            + ", ".join(missing_inputs)
+        )
+    else:
+        logger.info("Running in --frozen-only mode (skipping raw tensor recomputation; read-only audit).")
+
+    t1_path = out_dir / "final_table1_biotac.csv"
+    t2_path = out_dir / "final_table2_faults_and_collisions.csv"
+    t3_path = out_dir / "final_table3_ablations.csv"
+    meta_path = out_dir / "meta_4a_refined.json"
+    sha_path = out_dir / "SHA256SUMS.txt"
+    for p in (t1_path, t2_path, t3_path, meta_path, sha_path):
+        assert p.exists(), f"Missing required committed frozen artifact: {p}"
+
+    df1 = pd.read_csv(t1_path)
+    df2 = pd.read_csv(t2_path)
+    df3 = pd.read_csv(t3_path)
+    with open(meta_path, "r", encoding="utf-8") as f:
+        meta_4a = json.load(f)
+
+    # 1. Schema, row counts & canonical method taxonomy
+    req_t1 = {
+        "benchmark", "slice_or_regime", "method", "mode", "n_samples", "n_accepted",
+        "acceptance_rate", "abstain_rate", "coverage", "coverage_ci_low", "coverage_ci_high",
+        "post_selection_risk", "interval_width", "max_l2_err", "false_cert_count", "auroc",
+    }
+    req_t2 = req_t1 | {"fault_mechanism"}
+    req_t3 = {
+        "ablation_section", "variant", "slice_or_regime", "operating_mode", "acceptance_rate",
+        "abstain_rate", "outer_coverage_acc", "scp_coverage_acc", "post_selection_risk",
+        "envelope_or_width", "max_l2_err", "notes",
+    }
+    assert req_t1.issubset(df1.columns) and len(df1) == 75, f"Table 1 schema/row mismatch ({len(df1)})"
+    assert req_t2.issubset(df2.columns) and len(df2) == 48, f"Table 2 schema/row mismatch ({len(df2)})"
+    assert req_t3.issubset(df3.columns) and len(df3) == 42, f"Table 3 schema/row mismatch ({len(df3)})"
+
+    assert set(df1["method"].unique()) == {"Standard_SCP", "Deep_Ensembles_5x", "Mahalanobis_OOD", "PR-CP", "Unified_CPW"}
+    assert set(df2["method"].unique()) == {"Standard_SCP", "Deep_Ensembles_5x", "PR-CP", "Unified_CPW", "Unified_CPW_Proprio"}
+    pr_modes = set(df1[df1["method"] == "PR-CP"]["mode"].unique())
+    assert pr_modes == {"acc_100", "acc_90", "acc_80", "acc_70", "acc_50", "deploy_id95"}, f"Incomplete PR-CP modes: {pr_modes}"
+
+    # Verify zero-leakage BioTac split sample counts
+    expected_bt_counts = {"ID_Test": 117450, "OOD_CrossObj": 199335, "mat19": 39856}
+    for sl, exp_n in expected_bt_counts.items():
+        got = set(df1[df1["slice_or_regime"] == sl]["n_samples"].unique().tolist())
+        assert got == {exp_n}, f"BioTac {sl} sample count mismatch: {got} != {exp_n}"
+
+    # Verify explicit local vs. global fault mechanism separation
+    delam_mech = df2[df2["slice_or_regime"] == "Fault_Delam"]["fault_mechanism"].iloc[0]
+    scale_mech = df2[df2["slice_or_regime"] == "Fault_UniformScale30"]["fault_mechanism"].iloc[0]
+    assert "Local_Spatial_Asymmetry" in delam_mech and "Global_Multiplicative_Scaling" in scale_mech
+    logger.info("[Frozen Check 1] PASS: Schema, row counts (75/48/42), canonical method taxonomy & fault mechanisms verified.")
+
+    # 2. Numerical & statistical invariants across Table 1 and Table 2
+    for name, df in (("Table 1", df1), ("Table 2", df2)):
+        assert np.allclose(df["acceptance_rate"] + df["abstain_rate"], 1.0, atol=1e-9), f"{name}: acc+abst != 1"
+        assert np.allclose(df["n_accepted"] / df["n_samples"], df["acceptance_rate"], atol=1e-9), f"{name}: n_acc/n != acc"
+        acc_pos = df[df["n_accepted"] > 0]
+        assert np.allclose(acc_pos["coverage"] + acc_pos["post_selection_risk"], 1.0, atol=1e-9), f"{name}: cov+risk != 1"
+        assert np.all(acc_pos["coverage_ci_low"] <= acc_pos["coverage"] + 1e-12), f"{name}: CI low > cov"
+        assert np.all(acc_pos["coverage"] <= acc_pos["coverage_ci_high"] + 1e-12), f"{name}: cov > CI high"
+
+    # Exact 3-ch & Theorem 6 key invariants
+    c3_all = df2[(df2["benchmark"] == "Exact_3Ch_Collision") & (df2["slice_or_regime"] == "ALL_20000") & (df2["method"] == "Unified_CPW")].iloc[0]
+    assert int(c3_all["n_samples"]) == 20000 and int(c3_all["false_cert_count"]) == 0 and abs(float(c3_all["coverage"]) - 1.0) < 1e-12
+    c3_nom = df2[(df2["benchmark"] == "Exact_3Ch_Collision") & (df2["slice_or_regime"] == "ID_Nominal") & (df2["method"] == "Unified_CPW")].iloc[0]
+    assert abs(float(c3_nom["acceptance_rate"]) - 1.0) < 1e-12 and int(c3_nom["false_cert_count"]) == 0
+    c3_pair = df2[(df2["benchmark"] == "Exact_3Ch_Collision") & (df2["slice_or_regime"] == "Collision_Pair") & (df2["method"] == "Unified_CPW")].iloc[0]
+    assert int(c3_pair["false_cert_count"]) == 0 and abs(float(c3_pair["post_selection_risk"])) < 1e-12
+    el_scale = df2[(df2["benchmark"] == "Elastic_16Ch_5Faults") & (df2["slice_or_regime"] == "Fault_UniformScale30") & (df2["method"] == "Unified_CPW_Proprio")].iloc[0]
+    assert abs(float(el_scale["abstain_rate"]) - 1.0) < 1e-12 and abs(float(el_scale["post_selection_risk"])) < 1e-12
+    logger.info("[Frozen Check 2] PASS: All coverage/CI/risk/acceptance identities, 0 false certs (20k), and 100% Thm 6 scale interception verified.")
+
+    # 3. Refined 45x105x35 grid monotonicity & metadata consistency
+    assert int(meta_4a["grids"]["refined_45x105x35"]["n_points"]) == 165375
+    sec_b = df3[df3["ablation_section"] == "B_Grid_Lipschitz_Tradeoff"]
+    for sl in ("ID_Test", "OOD_CrossObj", "mat19"):
+        s_str = sec_b[(sec_b["variant"] == "Refined_45x105x35_StrictGate") & (sec_b["slice_or_regime"] == sl)].iloc[0]
+        s_dir = sec_b[(sec_b["variant"] == "Refined_45x105x35_Compensated_DirP95") & (sec_b["slice_or_regime"] == sl)].iloc[0]
+        s_p99 = sec_b[(sec_b["variant"] == "Refined_45x105x35_Compensated_Lp99") & (sec_b["slice_or_regime"] == sl)].iloc[0]
+        assert s_p99["abstain_rate"] <= s_dir["abstain_rate"] + 1e-9 <= s_str["abstain_rate"] + 1e-9
+        assert s_str["outer_coverage_acc"] <= s_dir["outer_coverage_acc"] + 1e-9 <= s_p99["outer_coverage_acc"] + 1e-9
+    logger.info("[Frozen Check 3] PASS: Refined isotropic 45x105x35 grid monotonicity & metadata verified.")
+
+    # 4. SHA-256 verification on all present committed files (cleanly skipping untracked intermediates)
+    verified_cnt, skipped_files = 0, []
+    for line in sha_path.read_text(encoding="utf-8").strip().splitlines():
+        expected, rel = line.split("  ", 1)
+        target = root / rel
+        if not target.exists():
+            skipped_files.append(rel)
+            continue
+        actual = sha256_file(target)
+        assert actual == expected, f"SHA-256 mismatch on {rel}: expected {expected}, got {actual}"
+        verified_cnt += 1
+
+    assert verified_cnt >= 9, f"Expected at least 9 committed files verified, got {verified_cnt}"
+    logger.info(
+        f"[Frozen Check 4] PASS: SHA-256 verified {verified_cnt} present files with 0 mismatches"
+        + (f" (skipped {len(skipped_files)} untracked local intermediates: {', '.join(skipped_files)})." if skipped_files else ".")
+    )
+    logger.info("ALL SELF-CONTAINED FROZEN MANUSCRIPT AUDIT CHECKS PASSED.")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="P61 Final Manuscript Independent Verifier & Cryptographic Freezer.")
+    parser.add_argument(
+        "--frozen-only",
+        action="store_true",
+        help="Audit only committed frozen CSVs, JSON metadata, and SHA256SUMS.txt without raw .npz tensors.",
+    )
+    args = parser.parse_args()
+
     root = Path(__file__).resolve().parent.parent
     out_dir = root / "runs" / "final_manuscript_frozen"
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    raw_inputs = {
+        "runs/stage5_unified_frozen/unified_outputs.npz": root / "runs" / "stage5_unified_frozen" / "unified_outputs.npz",
+        "runs/final_manuscript_frozen/outputs_4a_refined.npz": out_dir / "outputs_4a_refined.npz",
+        "runs/stage4_final/audit_4a_lipschitz.csv": root / "runs" / "stage4_final" / "audit_4a_lipschitz.csv",
+        "runs/stage3a_biotac_v2/ablation_2x2.csv": root / "runs" / "stage3a_biotac_v2" / "ablation_2x2.csv",
+    }
+    missing_inputs = [rel for rel, path in raw_inputs.items() if not path.exists()]
+
+    if args.frozen_only or missing_inputs:
+        logger = setup_logger(None)
+        logger.info("=== P61 Final Manuscript Self-Contained Frozen Artifact Audit ===")
+        verify_frozen_artifacts_only(root, out_dir, logger, missing_inputs)
+        return
+
     logger = setup_logger(out_dir / "verify_final.log")
     logger.info("=== P61 Final Manuscript Single-Source Verification & Cryptographic Freeze ===")
 
-    d_uni = np.load(root / "runs" / "stage5_unified_frozen" / "unified_outputs.npz", allow_pickle=False)
-    d_4a = np.load(out_dir / "outputs_4a_refined.npz", allow_pickle=False)
+    d_uni = np.load(raw_inputs["runs/stage5_unified_frozen/unified_outputs.npz"], allow_pickle=False)
+    d_4a = np.load(raw_inputs["runs/final_manuscript_frozen/outputs_4a_refined.npz"], allow_pickle=False)
     with open(out_dir / "meta_4a_refined.json", "r", encoding="utf-8") as f:
         meta_4a = json.load(f)
-    df_coarse_4a = pd.read_csv(root / "runs" / "stage4_final" / "audit_4a_lipschitz.csv")
-    df_2x2 = pd.read_csv(root / "runs" / "stage3a_biotac_v2" / "ablation_2x2.csv")
+    df_coarse_4a = pd.read_csv(raw_inputs["runs/stage4_final/audit_4a_lipschitz.csv"])
+    df_2x2 = pd.read_csv(raw_inputs["runs/stage3a_biotac_v2/ablation_2x2.csv"])
 
     # ==========================================================================
     # 1. HARD ANTI-LEAKAGE ASSERTIONS (BIOTAC + 16-CH ELASTIC)

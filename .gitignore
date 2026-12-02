@@ -4,13 +4,15 @@ __pycache__/
 *$py.class
 .venv/
 venv/
+env/
 *.egg-info/
 .pytest_cache/
+.mypy_cache/
 
 # Raw & processed datasets (large external/binary files)
 data/
 
-# Large intermediate arrays, model weights & binary artifacts
+# Large intermediate arrays, model weights, archives & binary artifacts
 *.npz
 *.npy
 *.pt
@@ -20,9 +22,14 @@ data/
 *.h5
 *.hdf5
 *.pkl
+*.tmp
+*.zip
+*.tar
+*.tar.gz
 
-# Temporary logs & intermediate stage runs
+# Temporary logs & intermediate stage run directories
 *.log
+runs/stage*/
 runs/*
 !runs/final_manuscript_frozen/
 runs/final_manuscript_frozen/*
