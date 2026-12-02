@@ -1,0 +1,37 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Raw & processed datasets (large external/binary files)
+data/
+
+# Large intermediate arrays, model weights & binary artifacts
+*.npz
+*.npy
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+*.hdf5
+*.pkl
+
+# Temporary logs & intermediate stage runs
+*.log
+runs/*
+!runs/final_manuscript_frozen/
+runs/final_manuscript_frozen/*
+!runs/final_manuscript_frozen/*.csv
+!runs/final_manuscript_frozen/*.json
+!runs/final_manuscript_frozen/SHA256SUMS.txt
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
