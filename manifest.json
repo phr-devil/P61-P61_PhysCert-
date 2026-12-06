@@ -1,0 +1,154 @@
+{
+  "project": "P61_PhysCert",
+  "title": "Conformal-Physical Safety Certification for Tactile Force Decoding",
+  "repository": "https://github.com/phr-devil/P61-P61_PhysCert-",
+  "manuscript_id": "P61_PhysCert",
+  "source_baseline_commit": "551f054",
+  "tracks": {
+    "v1_frozen_baseline": {
+      "status": "immutable_historical_baseline",
+      "code_dir": "src/",
+      "results_dir": "runs/final_manuscript_frozen/",
+      "sha256_manifest": "runs/final_manuscript_frozen/SHA256SUMS.txt",
+      "verifier": "python src/verify_final_manuscript.py --frozen-only",
+      "note": "Never modify or overwrite. Legacy final_table2 has 2 zero-acceptance rows stored as post_selection_risk=0.000000; report as N/A in manuscript."
+    },
+    "v2_2_current": {
+      "version_tag": "PhysCert_A_V2.2_R2Fixed",
+      "status": "current_active_release",
+      "r2_fixes_applied": ["R01", "R02", "R03", "R04", "R06", "R07", "R08", "R09", "Q01"],
+      "code_dir": "src/v2/",
+      "master_summary_csv": "runs/v2_working/v2_master_summary.csv",
+      "master_summary_json": "runs/v2_working/v2_master_summary.json",
+      "unit_tests": "python src/v2/test_v2_invariants.py",
+      "verifier": "python src/v2/verify_v2_benchmarks.py"
+    }
+  },
+  "entrypoints": {
+    "readme": "README.md",
+    "agents_guide": "AGENTS.md",
+    "manifest": "manifest.json",
+    "requirements": "requirements.txt"
+  },
+  "docs": {
+    "theory_and_audit": "docs/THEORY_AND_AUDIT.md",
+    "algorithm_and_replication": "docs/ALGORITHM_AND_REPLICATION.md",
+    "claims_and_boundaries": "docs/01_THEORY_AND_CLAIMS.md",
+    "data_and_r2_handoff": "docs/02_ALGORITHM_AND_DATA_HANDOFF.md",
+    "paper_blueprint_and_figures": "docs/03_PAPER_BLUEPRINT_AND_FIGURES.md",
+    "coauthor_ai_prompt": "docs/04_COAUTHOR_AI_PROMPT.md"
+  },
+  "evidence_index": [
+    {
+      "id": "C1_Collision_Zero_FalseCert",
+      "claim": "Set-valued preimage certification eliminates non-injective saturation false certifications where point-residual PR-CP fails.",
+      "epistemic_status": "proved_and_empirically_verified_on_analytical_benchmark",
+      "theory": "docs/THEORY_AND_AUDIT.md#32-theorem-1--%E9%9D%9E%E5%8D%95%E5%B0%84%E5%8E%9F%E5%83%8F%E4%B8%8D%E5%8F%AF%E8%BE%A8%E8%AF%86%E8%AF%AF%E5%B7%AE%E4%B8%8B%E7%95%8C%E4%B8%8E-pr-cp-%E7%9B%B2%E5%8C%BA (Theorem 1 + Exact 3-ch Cauchy-Schwarz proof)",
+      "code": [
+        "src/cpw_exact_3ch.py::cpw_certify (V1 frozen)",
+        "src/v2/physcert_v2.py::exact_3ch_v2_certify (V2.2 R07 hardened)",
+        "src/verify_cpw_3ch.py"
+      ],
+      "results": [
+        "runs/final_manuscript_frozen/final_table2_faults_and_collisions.csv (benchmark==Exact_3Ch_Collision)",
+        "runs/v2_working/v2_master_summary.csv (section==1_BnB_vs_UniformGrid, benchmark==Exact_3Ch_N1000)"
+      ],
+      "planned_paper_mapping": ["Fig. 1", "Fig. 2(a)", "Table 1"]
+    },
+    {
+      "id": "C2_Adaptive_BnB_Efficiency",
+      "claim": "Adaptive Branch-and-Bound reduces node evaluations (28.3x-49.4x), cuts 16-ch runtime 7.4x-8.8x, and tightens outer box volume 25.5%-57.1% while explicitly reporting budget_unresolved_rate (Q01).",
+      "epistemic_status": "proved_for_surrogate_box_and_empirically_verified",
+      "theory": "docs/THEORY_AND_AUDIT.md#34-theorem-2--%E5%8D%95%E5%85%83%E7%BA%A7%E8%BF%9E%E7%BB%AD%E5%A4%96%E5%8C%85%E7%BB%9C%E5%8F%8C%E7%BA%BF%E6%80%A7%E7%B2%BE%E7%A1%AE%E7%9B%92%E5%83%8F%E4%B8%8E-bnb-%E5%A3%B0%E9%9F%B3%E5%89%AA%E6%9E%9D (Theorem 2 + bilinear_box_output_bounds)",
+      "code": [
+        "src/v2/bnb_set_inversion.py::Exact3ChBnBInverter.solve_bnb",
+        "src/v2/bnb_set_inversion.py::Elastic16ChBnBInverter.solve_bnb",
+        "src/v2/physcert_v2.py::bilinear_box_output_bounds"
+      ],
+      "results": [
+        "runs/v2_working/v2_master_summary.csv (section==1_BnB_vs_UniformGrid)"
+      ],
+      "planned_paper_mapping": ["Fig. 2(b)", "Table 1"]
+    },
+    {
+      "id": "C3_BioTac_CrossMaterial_and_ClusterCRC",
+      "claim": "Under leakage-free cluster Bonferroni CRC (G=75, K=20), strict budgets (2.80N/0.05, 2.00N/0.10) expose frame-level i.i.d. optimism (all 0%/N/A); at feasible (3.03N, d=0.10), Unified_CPW_V2 intercepts 67.54% of mat19 via empty-set gating while cognitive ensembles remain stronger on ID ranking.",
+      "epistemic_status": "empirically_verified_on_offline_real_sensor_with_asymptotic_cluster_t_bound",
+      "theory": "docs/THEORY_AND_AUDIT.md#36-r02r04--%E7%BE%A4%E7%BB%84%E7%BA%A7-bonferroni-%E9%80%89%E6%8B%A9%E6%80%A7%E4%BF%9D%E5%BD%A2%E9%A3%8E%E9%99%A9%E6%8E%A7%E5%88%B6cluster-bonferroni-selective-crc",
+      "code": [
+        "src/v2/selective_crc.py::calibrate_selective_crc",
+        "src/v2/selective_crc.py::cluster_risk_upper_bound",
+        "src/v2/study_v2_benchmarks.py::run_biotac_selective_crc_r2",
+        "src/study_4a_biotac_closure.py (V1 grid ablation)"
+      ],
+      "results": [
+        "runs/final_manuscript_frozen/final_table1_biotac.csv",
+        "runs/final_manuscript_frozen/final_table3_ablations.csv",
+        "runs/final_manuscript_frozen/meta_4a_refined.json",
+        "runs/v2_working/v2_master_summary.csv (section==2_BioTac_SelectiveCRC_R2)"
+      ],
+      "planned_paper_mapping": ["Fig. 4(a)", "Fig. 4(b)", "Table 3"]
+    },
+    {
+      "id": "C4_GlobalScale_SameInfo_and_DepthPerturb",
+      "claim": "Purely passive arrays fail under uniform stiffness scaling (Theorem 6); adding proprioceptive depth breaks scale invariance across all same-info baselines at 20-40% scale, while Unified_CPW_Proprio_V2 yields lower conditional risk under depth bias (+-0.15mm) and fail-closed rejection on StuckZero/NaN.",
+      "epistemic_status": "proved_under_linear_stiffness_and_empirically_verified_in_simulation",
+      "theory": "docs/THEORY_AND_AUDIT.md#37-theorem-6--%E5%B1%80%E9%83%A8%E8%84%B1%E5%B1%82%E4%B8%8E%E5%85%A8%E5%B1%80%E5%88%9A%E5%BA%A6%E7%BC%A9%E6%94%BE%E7%9A%84%E7%89%A9%E7%90%86%E5%88%86%E7%A6%BB%E5%8F%8A%E6%9C%AC%E4%BD%93%E6%84%9F%E8%A7%89%E6%B7%B1%E5%BA%A6%E7%A0%B4%E7%BC%BA (Theorem 6)",
+      "code": [
+        "src/v2/physcert_v2.py::cell_depth_interval_intersect",
+        "src/v2/study_v2_benchmarks.py::elastic_forward_v2",
+        "src/v2/study_v2_benchmarks.py::run_bnb_and_elastic_v2_2"
+      ],
+      "results": [
+        "runs/final_manuscript_frozen/final_table2_faults_and_collisions.csv (benchmark==Elastic_16Ch_5Faults)",
+        "runs/v2_working/v2_master_summary.csv (section in {3_Elastic_StiffnessSweep_SameInfo, 4_Elastic_DepthPerturb})"
+      ],
+      "planned_paper_mapping": ["Fig. 3(a)", "Fig. 3(b)", "Table 2"]
+    },
+    {
+      "id": "C5_LatentPosition_and_ActiveProbing_Boundaries",
+      "claim": "Joint force-position stencil enclosure (R01) avoids PR-CP_Proprio silent failure (67.29% risk at dp=0.5mm) with 98.80% outer coverage at the cost of 78x box volume growth and 0% acceptance; Calib_Fit +0.15mm active probing reveals a differential SNR ceiling (median hw=3.458N, EdgeSat risk 26.67%->25.39%).",
+      "epistemic_status": "stencil_enclosure_and_empirical_negative_boundary_in_simulation",
+      "theory": "docs/THEORY_AND_AUDIT.md#35-r01--%E8%81%94%E5%90%88%E5%8A%9B%E7%9B%92--%E4%BD%8D%E7%BD%AE%E7%9B%92%E7%9F%A9%E9%98%B5%E5%8C%BA%E9%97%B4%E6%A8%A1%E6%9D%BF%E5%8C%85%E7%BB%9Cjoint_stencil_enclosure",
+      "code": [
+        "src/v2/physcert_v2.py::bilinear_joint_box_output_bounds",
+        "src/v2/study_v2_benchmarks.py::compute_position_matrix_bounds",
+        "src/v2/study_v2_benchmarks.py::run_bnb_and_elastic_v2_2"
+      ],
+      "results": [
+        "runs/v2_working/v2_master_summary.csv (section in {5_Elastic_LatentPosition_p_R01, 6_Elastic_ActiveProbing_CalibFit})",
+        "runs/v2_working/v2_master_summary.json (active_probe_calib_fit, active_probe_results)"
+      ],
+      "planned_paper_mapping": ["Fig. 3(c)", "Table 2"]
+    }
+  ],
+  "external_dependencies": [
+    {
+      "name": "BioTac_slide_20_50 raw dataset",
+      "source": "dexrob/BioTac_slide_20_50 (R. Gao et al., IROS 2020)",
+      "license": "No explicit LICENSE file in source repo; academic supplementary dataset (cite Gao et al., IROS 2020)",
+      "local_path_expected": "data/raw/BioTac_slide_20_50/raw_data/",
+      "required_for": "Full end-to-end retraining/regeneration of BioTac benchmarks only (NOT required for frozen audits, 14/14 unit tests, or exact 3-ch audit)."
+    },
+    {
+      "name": "Untracked V1 intermediate NPZ artifacts",
+      "paths": [
+        "data/processed/biotac_slide_dataset.npz",
+        "runs/stage3a_biotac_v2/outputs_3a.npz",
+        "runs/stage5_unified_frozen/unified_outputs.npz"
+      ],
+      "regeneration_pipeline": [
+        "python src/prepare_data.py",
+        "python src/study_3a_biotac_v2.py",
+        "python src/run_unified_benchmarks.py"
+      ],
+      "required_for": "Re-running src/v2/study_v2_benchmarks.py BioTac section from scratch (excluded from Git via .gitignore to keep repo < 1 MB)."
+    }
+  ],
+  "missing_or_planned_items": [
+    "LaTeX manuscript source (.tex) and publication-ready figure PDFs (Fig. 1-4, Tables 1-3 are planned in docs/03_PAPER_BLUEPRINT_AND_FIGURES.md; all underlying numbers are already frozen).",
+    "Distribution-free finite-sample cluster concentration bound (e.g., cluster empirical Bernstein) to replace the current asymptotic/Gaussian Student-t cluster test in selective_crc.py.",
+    "Continuous analytical IBP/CROWN verifier for FourierBilinearForward16 position bounds (current R01 uses 5x5 stencil + FD inflation, tagged joint_stencil_enclosure).",
+    "Closed-loop real-robot hardware-in-the-loop (HIL) validation and C++/CUDA batched BnB for low-dimensional 3-ch runtime acceleration."
+  ]
+}
