@@ -3,43 +3,32 @@
 **P61_PhysCert** is a reproducible experimental and verification codebase for studying physical adversarial vulnerabilities, non-injective blind spots, and set-valued safety certification boundaries of learned tactile force decoders.
 
 The repository cleanly separates two tracked tracks:
-- **V1 Frozen Baseline** (`src/` + `runs/final_manuscript_frozen/`): Immutable V1 benchmark tables and SHA-256 manifest (`14/14` verified locally; `9/9` tracked files verified on clean clone).
-- **V2 / V2.1 Upgrades** (`src/v2/` + `runs/v2_working/v2_master_summary.{csv,json}`): Hardened fail-closed certification logic (8 V1 audit fixes + 9/9 unit tests), adaptive **Branch-and-Bound set inversion**, **Selective Conformal Risk Control (Selective CRC)** with trial-level block bootstrap CIs, **same-information proprioceptive baselines**, depth/position perturbation robustness, and `Calib_Fit`-calibrated active probing.
+- **V1 Frozen Baseline** (`src/` + `runs/final_manuscript_frozen/`): Immutable V1 benchmark tables and SHA-256 manifest (`14/14` verified locally; `9/9` committed tracked files verified on clean clone).
+- **V2.2 Upgrades — R2 Audit Fixed** (`src/v2/` + `runs/v2_working/v2_master_summary.{csv,json}`): Incorporates all V2 upgrades and R2 source-audit fixes (`R01–R08`, `Q01`) verified by **14/14** independent unit tests (`src/v2/test_v2_invariants.py`), including:
+  - Joint force-box × position-box matrix-interval enclosure (`joint_stencil_enclosure`, fixing single-point `F_ref` margin fallacy, R01);
+  - Strictly leakage-free `Calib_Fit` / `Calib_Risk` group splits BEFORE tolerance/preimage/grid computation on both BioTac (`75/75` trials) and 16-ch Elastic (`15/10/10/5` indenters) (R02);
+  - Cluster-level Bonferroni Selective CRC (`cluster_bonferroni`, `K=20` Fit-only candidate grid, independent trial/indenter statistical units) + trial block bootstrap 95% CIs (R03/R04);
+  - Strict `r_cert_l2` `NaN`/`Inf` fail-closed guard, `L2` vs `Linf` norm contract, `FP_TOL=1e-9` boundary cushion, and explicit `PROVABLY_EMPTY / RESOLVED_FEASIBLE / BUDGET_UNRESOLVED` BnB status tracking (R06/Q01);
+  - Hardened V2 3-ch analytical wrapper `exact_3ch_v2_certify` rejecting non-finite/negative `tau_safe` (R07, preserving frozen V1 `src/cpw_exact_3ch.py` untouched) and strict missing-file V1 SHA-256 guard (R08).
 
 ---
 
 ## 1. Overview & Core Motivation
 
-Learned tactile inverse models $\hat{x} = f_\theta(y)$ mapping multi-channel taxel readings $y$ to 3D contact force $x = (F_x, F_y, F_z)$ suffer **silent failure** under three physical regimes:
+Learned tactile inverse models $\hat{x} = f_\theta(y)$ suffer **silent failure** under three physical regimes:
+1. **Non-Injective Saturation Collisions**: Distinct true forces $x_0 \neq x_1$ map to identical observations $y$; point-wise forward residual monitors (`PR-CP`) vanish whenever $\hat{x} \approx x_0$, causing high-confidence false certifications.
+2. **Cross-Material Domain Shift**: Unseen compliant materials (e.g., BioTac `mat19` foam) collapse nominal 95% SCP coverage to `22.18%`.
+3. **Scale-Invariant Global Stiffness Degradation**: Uniform degradation $E' = \alpha E_0$ preserves spatial stress ratios across passive taxel arrays so $(E', F)$ mimics $(E_0, \alpha F)$; purely passive monitors fail silently without an auxiliary observable such as proprioceptive indentation depth $\delta_z$.
 
-1. **Non-Injective Saturation Collisions**: Distinct true forces $x_0 \neq x_1$ map to identical observations $y$. Standard Split Conformal Prediction (`Standard_SCP`) and point-wise forward residual monitors (`PR-CP`) evaluate only $s_{\text{PR}} = \|y - g(\hat{x})\|$, which vanishes whenever $\hat{x} \approx x_0$, causing high-confidence false certifications.
-2. **Cross-Material Domain Shift**: On commercial multi-channel sensors (BioTac sliding across unseen compliant materials such as `mat19` foam), unmodeled contact mechanics collapse nominal 95% SCP coverage to `22.18%`.
-3. **Scale-Invariant Global Stiffness Degradation**: Uniform elastomer degradation ($E' = \alpha E_0$) preserves spatial stress ratios across passive taxel arrays so $(E', F)$ mimics nominal $(E_0, \alpha F)$. Purely passive monitors fail silently unless augmented with an auxiliary physical observable such as proprioceptive indentation depth $\delta_z$.
-
-**Core Certification Idea (`Unified_CPW` / `Unified_CPW_Proprio`)**: Compute the calibrated **set-valued physical preimage** $\mathcal{F}_{\text{phys}}(y; \mathcal{C}_{\text{aux}})$—via closed-form interval arithmetic (`ExactAnalytical3ChBackend`) or sound hyperrectangle Branch-and-Bound (`src/v2/bnb_set_inversion.py`)—and issue one of three fail-closed operational states: `CERTIFIED`, `ABSTAIN_AMBIGUOUS`, or `ABSTAIN_OOD_PHYSICS`.
-
----
-
-## 2. Key Highlights: V1 Frozen Baseline & V2.1 Upgrades
-
-1. **Non-Injective Collision Immunity (V1 + V2 BnB)**
-   - On 20,000 exact 3-channel adversarial and nominal samples (`runs/final_manuscript_frozen/final_table2_faults_and_collisions.csv`), `Unified_CPW` achieves **20,000/20,000 (100.00%)** outer containment and **0 false certifications**, whereas `PR-CP` suffers `0%` interception on the 61-T collision pair (`s_PR = 0.0093 <= q_PR = 0.0369`) and commits `750` (`Collision_Pair`) and `1,631` (`Normal_Saturation`) false certifications.
-   - In V2, adaptive Branch-and-Bound (`src/v2/bnb_set_inversion.py`) replaces fixed uniform grids (`31^3 = 29,791` cells): on 3-ch ($N=1{,}000$) it preserves `100.00%` outer containment and `0` false certs with **33.1× fewer nodes** (`901` vs `29,791`) and `25.5%` smaller volume; on 16-ch ($N=300$) it cuts nodes by **30.2×–52.5×**, speeds up per-frame solve time **10.6×–13.1×** (`1.67–2.05 ms/f` vs `21.86 ms/f`), and shrinks box volume up to **59.8%** (`0.213` vs `0.530 N^3`).
-
-2. **Local vs. Global Stiffness Separation, Same-Info Baselines & Robustness (V1 + V2.1)**
-   - Separates localized quadrant delamination (`Fault_Delam`, breaking spatial stress ratios so passive physics intercepts `60.7%–66.1%`) from global uniform stiffness scaling (`Fault_UniformScale30`, $E'=0.70 E_0$, where all passive methods fail silently at `0%–5.12%` abstention and `97.2%–98.1%` risk).
-   - In V2.1 (`runs/v2_working/v2_master_summary.csv`), we evaluate **same-information proprioceptive baselines** (`PR-CP_Proprio`, `Deep_Ensembles_Proprio`) across continuous stiffness scaling (`10%–40%`), depth perturbations (noise `0.08–0.15 mm`, bias `±0.15 mm`, `NaN` dropout, stuck-at-zero), latent contact position error ($\Delta_p \in \{0, 0.5, 1.0, 2.0\}\text{ mm}$), and `Calib_Fit`-calibrated `+0.15 mm` active probing. While same-info baselines match clean `20%–40%` scaling interception (`100%`), `Unified_CPW_Proprio_V2` demonstrates lower conditional risk under depth noise/bias (`3.86%–8.12%` vs `33.9%–37.8%` for `Deep_Ensembles_Proprio`) and prevents `62.6%–77.0%` silent failures under unknown contact localization error ($\Delta_p \ge 0.5\text{ mm}$).
-
-3. **Hardened V2 Invariants & Statistical Hygiene (`src/v2/test_v2_invariants.py`)**
-   - Fail-closed `NaN`/`Inf` guards (default state `ABSTAIN_OOD_PHYSICS`), cell-level depth interval intersection, exact bilinear box-image compensation, explicit lexicographic `(tier, score)` ranking (no magic constants), explicit `L2` vs `Linf` bookkeeping, strict **`N/A`** reporting whenever `n_accepted == 0` (never `0.00%`), disjoint `Calib_Fit` / `Calib_Risk` Selective CRC splits, and trial-level block bootstrap 95% CIs.
+**Core Certification Idea (`Unified_CPW` / `Unified_CPW_Proprio`)**: Compute the calibrated **set-valued physical preimage** $\mathcal{F}_{\text{phys}}(y; \mathcal{C}_{\text{aux}})$—via closed-form interval arithmetic (`exact_3ch_v2_certify`) or sound hyperrectangle Branch-and-Bound (`src/v2/bnb_set_inversion.py`)—and issue one of three fail-closed operational states: `CERTIFIED`, `ABSTAIN_AMBIGUOUS`, or `ABSTAIN_OOD_PHYSICS`.
 
 ---
 
-## 3. Repository Structure & Script Guide
+## 2. Repository Structure & Script Guide
 
 ```text
 P61_PhysCert/
-├── README.md                                        # Overview, V1/V2 guide & honest limitations
+├── README.md                                        # Overview, V1/V2.2 guide & honest limitations
 ├── requirements.txt                                 # Core V1 + V2 runtime & test dependencies
 ├── .gitignore                                       # Blocks data/, *.npz/*.npy/*.pt/*.log, runs/stage*/
 ├── .gitattributes                                   # Exact-byte preservation for SHA-256 verification
@@ -50,83 +39,49 @@ P61_PhysCert/
 │   │   ├── final_table3_ablations.csv               # 2x2 channel/metric, grid-Lipschitz & axis ablations
 │   │   ├── meta_4a_refined.json                     # Isotropic 45x105x35 grid parameters
 │   │   └── SHA256SUMS.txt                           # V1 cryptographic manifest (14/14 verified)
-│   └── v2_working/                                  # [V2.1 Consolidated Summary Artifacts]
-│       ├── v2_master_summary.csv                    # Unified 134-row V2.1 benchmark table (all 6 suites)
-│       └── v2_master_summary.json                   # V2.1 metadata, Calib_Fit probe stats & V1 SHA guard
+│   └── v2_working/                                  # [V2.2 R2-Fixed Master Summary Artifacts]
+│       ├── v2_master_summary.csv                    # Unified 149-row V2.2 table (all 6 suites)
+│       └── v2_master_summary.json                   # V2.2 metadata, R2 fix tags, probe stats & V1 guard
 └── src/
-    ├── [V1 Core Mainline Certification & Verification]
-    │   ├── unified_cpw.py                           # V1 UnifiedCPW wrapper + Exact3Ch & GridPreimage backends
-    │   ├── cpw_exact_3ch.py                         # Closed-form float64 3-ch interval preimage engine
-    │   ├── run_unified_benchmarks.py                # V1 3-benchmark unified runner
-    │   ├── study_4a_biotac_closure.py               # V1 refined isotropic 45x105x35 grid Lipschitz audit
-    │   ├── verify_cpw_3ch.py                        # Self-contained 20,000-sample 3-ch outer-containment audit
-    │   └── verify_final_manuscript.py               # V1 independent auditor & SHA-256 verifier (--frozen-only safe)
-    │
-    ├── [V2 / V2.1 Upgraded Core, BnB, Selective CRC & Tests]
+    ├── [V1 Frozen Baseline Scripts (SHA-256 Locked)]
+    │   ├── unified_cpw.py / cpw_exact_3ch.py        # V1 wrappers (preserved untouched for V1 SHA-256)
+    │   ├── run_unified_benchmarks.py / study_4a_biotac_closure.py
+    │   └── verify_cpw_3ch.py / verify_final_manuscript.py
+    ├── [V2.2 Hardened Core, BnB, Cluster CRC & Tests]
     │   └── v2/
-    │       ├── physcert_v2.py                       # Hardened V2 core (fail-closed NaN guard, cell-level depth, N/A hygiene, block bootstrap)
-    │       ├── bnb_set_inversion.py                 # Sound adaptive Branch-and-Bound set inversion (3-ch & 16-ch)
-    │       ├── selective_crc.py                     # Disjoint Calib_Fit/Risk Selective CRC calibrator
-    │       ├── test_v2_invariants.py                # 9/9 independent unit tests for all V2 fixes & invariants
-    │       ├── study_v2_benchmarks.py               # Full V2.1 benchmark runner (BnB, BioTac CRC, 16-ch robustness, Calib_Fit active probe)
-    │       ├── verify_v2_benchmarks.py              # Independent V2 auditor + V1 SHA-256 protection check
-    │       └── export_v2_master_summary.py          # Consolidated V2.1 master CSV/JSON exporter
-    │
-    └── [V1 Stage-by-Stage / Historical Development Scripts]
-        ├── prepare_data.py                          # BioTac_slide_20_50 ingestion & leakage-free group_id splits
-        ├── study.py / verify.py                     # Stage 1 baseline failure reproduction
-        ├── study_2b.py / verify_2b.py               # Stage 2B initial 44-ch BioTac prototype
-        ├── study_3a_biotac_v2.py / verify_3a_biotac_v2.py
-        ├── study_3b_benchmark2.py / verify_3b_benchmark2.py
-        ├── study_3b_fem_faults.py / verify_3b_fem_faults.py
-        ├── study_4b_closure_benchmarks.py / verify_4b_closure_benchmarks.py
-        ├── verify_4a_biotac_closure.py
-        ├── freeze_stage4_evidence.py
-        └── verify_unified_cpw.py
+    │       ├── physcert_v2.py                       # Fail-closed core, exact_3ch_v2_certify, R01/R06/R08 fixes
+    │       ├── bnb_set_inversion.py                 # Adaptive BnB with Q01 resolution status & R01 joint bounds
+    │       ├── selective_crc.py                     # R03/R04 cluster-level Bonferroni Selective CRC
+    │       ├── test_v2_invariants.py                # 14/14 independent unit tests covering V2 + R01-R08/Q01
+    │       ├── study_v2_benchmarks.py               # Full V2.2 benchmark runner
+    │       ├── verify_v2_benchmarks.py              # Independent V2.2 auditor + strict R08 V1 guard
+    │       └── export_v2_master_summary.py          # Consolidated V2.2 master CSV/JSON exporter
+    └── [V1 Stage-by-Stage Development Scripts]
+        └── prepare_data.py, study*.py, verify*.py, freeze_stage4_evidence.py
 ```
 
 ---
 
-## 4. Quickstart & Verification Commands
-
-### 4.1 Install Dependencies
+## 3. Quickstart & Verification Commands
 
 ```bash
 python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
 
-### 4.2 Self-Contained Checks (Zero External Dataset Required)
-
-```bash
-# 1. Verify V1 frozen tables, statistical identities & SHA-256 manifest (read-only on clean clone)
+# 1. Verify V1 frozen tables & SHA-256 manifest (zero external data required)
 python src/verify_final_manuscript.py --frozen-only
 
-# 2. Run all 9/9 V2 invariant & bug-fix unit tests (fail-closed NaN, cell depth, BnB soundness, Selective CRC)
+# 2. Run all 14/14 V2.2 invariant & R2 bug-fix unit tests (zero external data required)
 python src/v2/test_v2_invariants.py
 # (or: pytest src/v2/test_v2_invariants.py)
 
-# 3. Run self-contained 20,000-sample 3-ch exact collision outer-containment audit
+# 3. Run self-contained 20,000-sample exact 3-ch collision outer-containment audit
 python src/verify_cpw_3ch.py
 ```
 
-### 4.3 Full Regeneration (Requires External `BioTac_slide_20_50`)
-
-Place `https://github.com/dexrob/BioTac_slide_20_50` under `data/raw/BioTac_slide_20_50/`, then run:
+Full V2.2 regeneration (requires `BioTac_slide_20_50` under `data/raw/BioTac_slide_20_50/` processed by `src/prepare_data.py`):
 
 ```bash
-# V1 pipeline
-python src/prepare_data.py
-python src/study_3a_biotac_v2.py
-python src/verify_3a_biotac_v2.py
-python src/study_4b_closure_benchmarks.py
-python src/run_unified_benchmarks.py
-python src/study_4a_biotac_closure.py
-python src/verify_final_manuscript.py
-
-# V2.1 upgraded benchmark suite (isolated in runs/v2_working/; never touches V1 frozen dir)
 python src/v2/study_v2_benchmarks.py
 python src/v2/verify_v2_benchmarks.py
 python src/v2/export_v2_master_summary.py
@@ -134,24 +89,24 @@ python src/v2/export_v2_master_summary.py
 
 ---
 
-## 5. Frozen Summary & Honest Limitations
+## 4. Frozen Summary (`V1` + `V2.2 R2-Fixed`) & Honest Limitations
 
-### 5.1 Key Quantitative Snapshot (V1 Frozen + V2.1 Master Summary)
+All V2.2 figures below match `runs/v2_working/v2_master_summary.csv` (`149` rows) and `v2_master_summary.json` verbatim.
 
-| Track & Benchmark | Key Method | Slice / Regime | Acceptance | Cond. Risk (0-Acc = `N/A`) | Tightness / Speed |
+| Track & Suite | Method | Slice / Scenario | Acceptance | Cond. Risk (`0-Acc = N/A`) | Tightness / Speed / Unresolved |
 | :--- | :--- | :--- | ---: | ---: | :--- |
 | **V1 Exact 3-ch** ($N=20\text{k}$) | `Unified_CPW` vs `PR-CP` | `ALL_20000` | 36.95% vs 45.15% | **0.00%** (0 FC) vs 32.24% (2,911 FC) | OuterCov `100.00%` |
-| **V2 BnB vs Grid** (16-ch, $N=300$) | `Adaptive_BnB_Proprio` vs `Grid31^3` | `ID_Test` | 97.33% vs 98.00% | 6.51% vs 6.80% (OuterCov 95.0% vs 96.0%) | **Vol `0.213` vs `0.530 N^3`**, **`2.05` vs `21.86 ms/f`**, `988` vs `29,791` nodes |
-| **V2.1 Same-Info Scaling** (16-ch) | `Unified_CPW_Proprio_V2` | `ID / 10% / 20–40%` | 88.0% / 6.1% / 0.0% | `3.98% / 3.28% / N/A` | Passive fails (`50.4%–100.0%` risk) |
-| **V2.1 Depth Bias `±0.15 mm`** | `Unified_CPW_Proprio_V2` vs `DeepEns_Proprio` | `ID_Bias_±0.15mm` | 18.8–19.7% vs 17.1–17.2% | **`6.91%–8.12%`** vs `33.92%–37.79%` | `PR-CP_Proprio`: `7.74%–12.82%` |
-| **V2.1 Latent Position `dp=0.5 mm`** | `Unified_CPW_Proprio_V2` vs `PR-CP_Proprio` | `ID_dp_0.5mm` | 0.0% vs 48.9% | **`N/A`** (OuterCov `98.6%`) vs `62.58%` | Vol inflates `39×` (`0.22 -> 8.58 N^3`) |
-| **V2.1 Active Probe (`+0.15 mm`)** | `Unified_CPW_Proprio_V2` (`Calib_Fit`) | `ID` / `EdgeSat` | 87.8% / 32.5% | `3.99%` / `21.85%` (OuterCov `92.4%` / `21.9%`) | ID Vol `-8.5%`; EdgeSat `-1.3%` (SNR-limited) |
-| **V1 BioTac Deploy `ID95`** | `Unified_CPW` vs `PR-CP` / `DeepEns` | `mat19` ($39{,}856$) | 28.15% (Abst **71.85%**) | 71.28% (vs PR-CP Abst 63.96%, Ens 59.91%) | Refined `45×105×35 DirP95`: ID OuterCov `96.10%`, `mat19` Empty `46.44%` |
-| **V2 BioTac Selective CRC** ($\delta=0.05$) | `Deep_Ensembles_5x` vs `Unified_CPW_V2` / `PR-CP` | `ID_Test` ($\epsilon=3.03\text{ N}$) | **96.83%** vs 0.58% / 0.00% | `4.47%` [3.50, 5.56] vs `0.15%` / `N/A` | Trial Block Bootstrap CI ~10× wider than frame Wilson CI |
+| **V2.2 BnB vs Grid** (3-ch, $N=1\text{k}$) | `Adaptive_BnB_V2` vs `Grid31^3` | `All_5Regimes` | 44.30% vs 41.60% | **0.00%** vs 0.00% (OuterCov `100%`) | `901` vs `29,791` nodes (`33.1×`), Vol `5.01` vs `6.72 N^3`, `2.15` vs `0.94 ms/f`, Unres `100%` |
+| **V2.2 BnB vs Grid** (16-ch, $N=300$) | `BnB_Passive` / `BnB_Proprio` vs `Grid31^3` | `ID_Test` | 98.0% / 97.3% vs 98.0% | `6.46%` / `6.51%` (OuterCov `98.0% / 97.3%`) | **`1.62` / `1.93` vs `14.27 ms/f`** (`7.4–8.8×`), Vol `0.437 / 0.253` vs `0.590 N^3`, Unres `100% / 71%` |
+| **V2.2 BioTac Cluster CRC** (`G=75, K=20`) | All 4 selective methods | `ID_Test` (`2.80N, d=0.05` & `2.00N, d=0.10`) | **0.00%** | **`N/A`** | Proves V2.1 frame-level i.i.d. `96.83%` was anti-conservative under trial correlation |
+| **V2.2 BioTac Cluster CRC** (`G=75, K=20`) | `Unified_CPW_V2` vs `DeepEns` / `PR-CP` | `ID` / `mat19` (`3.03N, d=0.10`) | ID `96.47%` / `mat19` **`32.46%`** (Abst **67.54%**) vs `87.96%` / `100%` | ID `5.40%` [4.21,6.86] / `mat19` `70.86%` vs `74.58%` / `77.82%` | Empty-set physical gate intercepts `67.54%` of `mat19` even under generous CRC threshold |
+| **V2.2 16-ch Cluster CRC** (`G=10, K=20`) | `Unified_CPW_Proprio_V2` | `ID / 10% / 20–40% / Delam` | `88.5% / 8.8% / 0.0% / 10.0%` | `3.73% / 5.68% / N/A / 57.00%` | Passive `Unified_CPW_V2` fails (`49.1%–98.4%` risk); `PR-CP_Proprio` matches `20–40%` (`0% / N/A`) |
+| **V2.2 Depth Noise / Bias** (16-ch) | `Unified_CPW_Proprio_V2` vs `DeepEns_Proprio` | `Noise 0.15` / `Bias +0.15` / `Bias -0.15` | `50.9% / 27.4% / 24.3%` vs `33.1% / 13.6% / 11.3%` | **`4.32% / 5.47% / 3.29%`** vs `11.48% / 32.35% / 45.13%` | `PR-CP_Proprio`: `5.09% / 5.20% / 9.36%`; `StuckZero`: `0.0% / N/A` (fail-closed) |
+| **V2.2 Latent Position R01** (`joint_stencil_enclosure`) | `Unified_CPW_Proprio_V2` vs `PR-CP_Proprio` | `ID_dp_0.5mm` / `1.0mm` | `0.0%` vs `48.0% / 23.8%` | **`N/A`** (OuterCov **`98.8%`**) vs `67.29% / 84.03%` | Joint matrix-interval box Vol `20.33 / 23.61 N^3` (vs `0.26 N^3` at `dp=0`) |
+| **V2.2 Active Probe** (`+0.15 mm`, `Calib_Fit`) | `Unified_CPW_Proprio_V2` | `ID` / `EdgeSat` (`Before -> After`) | `88.5%->84.0%` / `34.5%->32.3%` | `3.73%->2.86%` / `26.67%->25.39%` | ID OuterCov `96.8%->94.0%`, Vol `-8.0%`; EdgeSat Vol `-0.5%` (SNR ceiling: `med hw=3.458 N`) |
 
-### 5.2 Honest Limitations & Residual Boundaries
-
-- **BioTac Multi-Material Spread & Strict Selective CRC Collapse**: Without material conditioning across 15 heterogeneous training materials, the 20-channel quasi-static forward surrogate retains `0.786 sigma` aleatoric spread (mean $2R_{\text{cert}} \approx 21.3\text{–}23.5\text{ N}$). Consequently, epistemic methods (`Deep_Ensembles_5x`, `Mahalanobis_OOD`) strongly outperform physical preimage scores for within-ID ranking and strict `UCB <= 5%` Selective CRC acceptance (`96.83% / 91.30%` vs `0.58%` for `Unified_CPW_V2` and `0.00%` for `PR-CP`). Physical preimage certification should be positioned as complementary to epistemic uncertainty rather than a universal replacement.
-- **Same-Info Baseline Parity & Perturbation Sensitivity**: Once `PR-CP_Proprio` and `Deep_Ensembles_Proprio` receive the same $\delta_z$ observable, they match `Unified_CPW_Proprio_V2` on clean `20%–40%` global stiffness scaling (`100%` interception). `Unified_CPW_Proprio_V2` differentiates under depth noise/bias perturbations and unknown contact position $p$, at the cost of aggressive abstention under uncalibrated `±0.15 mm` depth bias (`Acc = 18.8%–19.7%`) and rapid box-volume inflation under `≥0.5 mm` position uncertainty (`0%` acceptance).
-- **Micro-Indentation Active Probing SNR Ceiling**: Honest `Calib_Fit` calibration of a single-step `+0.15 mm` probe fixes V2.0's coverage collapse (`50.1% -> 92.4%` on ID), but differential noise amplification (`sqrt(2)*0.05V / 0.15mm`) plus near-`10 V` clipping widens the calibrated $F_z$ half-width to `3.462 N`, leaving `EdgeSat` risk unchanged (`21.85%`). Larger strokes or multi-step averaging are needed for high-SNR active probing.
-- **Offline & Analytical/Simulation Scope**: Exact 3-ch collision and 16-ch elastic fault/proprioception benchmarks are evaluated in analytical/simulation settings, and BioTac is evaluated offline on recorded sliding trials (`BioTac_slide_20_50`). Real-time closed-loop robot manipulation latency, impact hysteresis, and multi-contact ambiguity remain future hardware-in-the-loop work; low-dim 3-ch Python BnB (`2.39 ms/f`) also requires C++/CUDA batching to beat vectorized NumPy grid latency (`1.15 ms/f`).
+### Honest Limitations & Residual Boundaries
+- **Cluster-Level Selective CRC Conservatism on Correlated Trials**: Under rigorous `cluster_bonferroni` calibration (`G=75` BioTac trials, `K=20`), NO selective method—including `Deep_Ensembles_5x` and `Unified_CPW_V2`—can certify `<= 5%` risk at `eps = 2.80 N` (`Acc = 0.00%, Risk = N/A`), and on 16-ch (`G=10` indenters) passive `Deep_Ensembles_5x` is likewise infeasible (`0.00%`). Tight risk guarantees across heterogeneous trials require either more independent calibration groups or material/contact conditioning.
+- **BnB Budget-Unresolved Rate (`Q01`)**: With `max_active = 256` and fine target widths (`0.05–0.08 N`), `71.0%–100.0%` of feasible samples terminate as `BUDGET_UNRESOLVED` (the unpruned box union remains a strictly valid outer enclosure with `97.3%–100.0%` coverage, but faces are not uniformly refined to `tol_width`).
+- **Position Stencil Enclosure & Volume Growth (`R01`)**: The `5×5` stencil + finite-difference inflation over `p=(u,v)` provides a sound `joint_stencil_enclosure` over all forces $x \in B$ (not a global analytical neural-net verifier over continuous `uv`), and `dp = 0.5 mm` expands box volume `78×` (`0.26 -> 20.33 N^3`), forcing `0%` acceptance.
+- **Active Probing SNR Ceiling & Offline/Simulation Scope**: Single-step `+0.15 mm` probing calibrated strictly on `Calib_Fit` yields `median Fz half-width = 3.458 N`, giving only marginal improvement on `EdgeSat` (`26.67% -> 25.39%`, Vol `-0.5%`). All benchmarks remain analytical/simulation or offline BioTac datasets; closed-loop robot HIL latency and C++/CUDA batched BnB for 3-ch remain future work.

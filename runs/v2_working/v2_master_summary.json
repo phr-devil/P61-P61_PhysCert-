@@ -1,60 +1,73 @@
 {
-  "version": "PhysCert_A_V2.1",
+  "version": "PhysCert_A_V2.2_R2Fixed",
+  "r2_fixes_applied": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R06",
+    "R07",
+    "R08",
+    "Q01"
+  ],
   "v1_baseline_guard": {
     "directory": "runs/final_manuscript_frozen/",
     "untouched": true,
-    "sha256_files_verified": 14
+    "sha256_files_verified": 14,
+    "optional_untracked_skipped": 0
   },
   "v2_working_artifacts": {
     "v2_master_summary.csv": {
-      "rows": 134,
-      "sha256": "bd6663eb917963c44a1138eedc535ddf11547b35e6898b8ebf046a838aba1cee"
+      "rows": 149,
+      "sha256": "3943a5961c65266fd234e29a9f5e202a03d083c0146d6bc4e8e2190fc88d95ba"
     },
     "v2_bnb_vs_grid.csv": {
       "rows": 8,
-      "sha256": "e0391b640f9f6bad04f63f0e7b82546860ec98e90264ae20772fc3cfbc1c52bc"
+      "sha256": "c90500a295fcf525ca95bd3da2107788e6d813f2d25e4f8ab2da0183bb53b0bb"
     },
     "v2_biotac_selective_crc.csv": {
       "rows": 45,
-      "sha256": "50f7846997813711710fbd81fbca42e71a89ad4445e9536c397835101d80b717"
+      "sha256": "670bc910d86c98a34b7fe44c6e8daee93ee4c2b225aa449b1206392296300e4e"
     },
     "v2_elastic_robustness.csv": {
       "rows": 196,
-      "sha256": "82e07fec5ff05dc8ef4add1a21d98bdf7d0acb0700ef5d10ed44e47de9f6acb4"
+      "sha256": "e7517e88c63a4b4d5cf87c05a6b89a39023037fb542136c12d88d7e823831828"
     }
   },
   "active_probe_calib_fit": {
     "d_cmd_mm": 0.15,
     "calib_fit_n": 3000,
-    "calib_fit_k_probe_mean": 1.8040557931080157,
-    "calib_fit_k_probe_std": 0.5998460914575395,
-    "calib_fit_sigma_k_median": 0.19111674253523697,
-    "calib_fit_q_zk_97p5": 15.585873104693377,
-    "calib_fit_q_zfz_97p5": 12.517753725984916,
-    "calib_fit_median_fz_halfwidth_N": 3.4621605929131136,
-    "calib_risk_lam_after_probe": 0.9814220309350301,
-    "calib_risk_acc_after_probe": 0.87375
+    "calib_fit_k_probe_mean": 1.7798838999780862,
+    "calib_fit_k_probe_std": 0.621425127610765,
+    "calib_fit_sigma_k_median": 0.1909580793883091,
+    "calib_fit_q_zk_97p5": 15.943491110727035,
+    "calib_fit_q_zfz_97p5": 12.696325949490815,
+    "calib_fit_median_fz_halfwidth_N": 3.457635261077363,
+    "calib_risk_lam_after_probe": 0.9308673900671874,
+    "calib_risk_acc_after_probe": 0.869
   },
   "active_probe_results": [
     {
       "scenario": "ID_Nominal_BeforeProbe",
-      "acceptance_rate": 0.88,
-      "cond_risk": 0.0397727272727272,
-      "cond_risk_display": "3.98%",
-      "outer_cov": 0.955,
-      "mean_diam_l2_N": 1.164679434737789,
-      "mean_box_vol_N3": 0.2203164158110208,
-      "ms_per_frame": 2.008265999999992
+      "acceptance_rate": 0.885,
+      "cond_risk": 0.0372881355932203,
+      "cond_risk_display": "3.73%",
+      "outer_cov": 0.968,
+      "budget_unresolved_rate": 0.692,
+      "mean_diam_l2_N": 1.2288777643155429,
+      "mean_box_vol_N3": 0.261731654894525,
+      "ms_per_frame": 1.9102307
     },
     {
       "scenario": "ID_Nominal_AfterProbe_CalibFit",
-      "acceptance_rate": 0.878,
-      "cond_risk": 0.0398633257403189,
-      "cond_risk_display": "3.99%",
-      "outer_cov": 0.924,
-      "mean_diam_l2_N": 1.149619245971366,
-      "mean_box_vol_N3": 0.2016433693732894,
-      "ms_per_frame": 2.0759415999999926
+      "acceptance_rate": 0.84,
+      "cond_risk": 0.0285714285714285,
+      "cond_risk_display": "2.86%",
+      "outer_cov": 0.94,
+      "budget_unresolved_rate": 0.665,
+      "mean_diam_l2_N": 1.213302275684345,
+      "mean_box_vol_N3": 0.2408244435089196,
+      "ms_per_frame": 2.011841899999979
     },
     {
       "scenario": "UniformScale_20pct_BeforeProbe",
@@ -62,9 +75,10 @@
       "cond_risk": null,
       "cond_risk_display": "N/A",
       "outer_cov": 0.0,
-      "mean_diam_l2_N": 0.1650094592822667,
-      "mean_box_vol_N3": 0.00068745939424,
-      "ms_per_frame": 0.2834794000000045
+      "budget_unresolved_rate": 0.0,
+      "mean_diam_l2_N": 0.0964663527032733,
+      "mean_box_vol_N3": 0.0001724353848311,
+      "ms_per_frame": 0.2910245999999858
     },
     {
       "scenario": "UniformScale_20pct_AfterProbe_CalibFit",
@@ -72,30 +86,33 @@
       "cond_risk": null,
       "cond_risk_display": "N/A",
       "outer_cov": 0.0,
-      "mean_diam_l2_N": 0.1650094592822667,
-      "mean_box_vol_N3": 0.00068745939424,
-      "ms_per_frame": 0.3123630000000048
+      "budget_unresolved_rate": 0.0,
+      "mean_diam_l2_N": 0.0964663527032733,
+      "mean_box_vol_N3": 0.0001724353848311,
+      "ms_per_frame": 0.3290739999999914
     },
     {
       "scenario": "Fault_EdgeSat_BeforeProbe",
-      "acceptance_rate": 0.325,
-      "cond_risk": 0.2184615384615384,
-      "cond_risk_display": "21.85%",
-      "outer_cov": 0.22,
-      "mean_diam_l2_N": 0.8611052662451426,
-      "mean_box_vol_N3": 0.0920678167628766,
-      "ms_per_frame": 1.180386900000002
+      "acceptance_rate": 0.345,
+      "cond_risk": 0.2666666666666666,
+      "cond_risk_display": "26.67%",
+      "outer_cov": 0.228,
+      "budget_unresolved_rate": 0.145,
+      "mean_diam_l2_N": 0.9145974079182784,
+      "mean_box_vol_N3": 0.1063718375111817,
+      "ms_per_frame": 1.1411442000000136
     },
     {
       "scenario": "Fault_EdgeSat_AfterProbe_CalibFit",
-      "acceptance_rate": 0.325,
-      "cond_risk": 0.2184615384615384,
-      "cond_risk_display": "21.85%",
-      "outer_cov": 0.219,
-      "mean_diam_l2_N": 0.8615820023770051,
-      "mean_box_vol_N3": 0.0908311088649123,
-      "ms_per_frame": 1.2556675000000157
+      "acceptance_rate": 0.323,
+      "cond_risk": 0.2538699690402476,
+      "cond_risk_display": "25.39%",
+      "outer_cov": 0.228,
+      "budget_unresolved_rate": 0.145,
+      "mean_diam_l2_N": 0.913920672662614,
+      "mean_box_vol_N3": 0.1058836481377544,
+      "ms_per_frame": 1.2273642999999763
     }
   ],
-  "study_runtime_sec": 140.67249850000002
+  "study_runtime_sec": 141.71564560000002
 }
